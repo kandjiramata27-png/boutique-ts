@@ -1,4 +1,8 @@
 import "./style.css";
+import { catalogue } from "./catalogue.ts";
+import { formatPrix } from "./outils.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier } from "./panier.ts";
+import type { Produit, LignePanier } from "./types.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -15,10 +19,7 @@ const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
-import "./style.css";
-import { catalogue } from "./catalogue.ts";
-import { formatPrix } from "./outils.ts";
-import type { Produit } from "./types.ts";
+let panier: LignePanier[] = [];
 
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
@@ -38,13 +39,40 @@ function creerCarte(produit: Produit): HTMLElement {
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
   }
+  bouton.addEventListener("click", () => {
+    panier = ajouterAuPanier(panier, produit);
+    afficherPanier();
+  });
 
   carte.append(titre, prix, bouton);
   return carte;
+}
+
+function creerLignePanier(ligne: LignePanier): HTMLLIElement {
+  const li = document.createElement("li");
+  li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.textContent = "Retirer";
+  bouton.addEventListener("click", () => {
+    panier = retirerDuPanier(panier, ligne.produit.id);
+    afficherPanier();
+  });
+
+  li.append(bouton);
+  return li;
 }
 
 function afficherCatalogue(): void {
   zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
 }
 
+function afficherPanier(): void {
+  listePanier.replaceChildren(...panier.map(creerLignePanier));
+  zoneTotal.textContent = formatPrix(totalPanier(panier));
+  compteur.textContent = String(nombreArticles(panier));
+}
+
 afficherCatalogue();
+afficherPanier();
