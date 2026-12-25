@@ -1,7 +1,7 @@
 export type Categorie =
 | "vetements"
-| "chaussuress"
-| "accessoiress"
+| "chaussures"
+| "accessoires"
 | "maison";
 
 export type Produit = {
